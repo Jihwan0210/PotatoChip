@@ -9,6 +9,8 @@ ENV_FILE="${ENV_FILE:-/home/ubuntu/.env}"
 UPLOAD_DIR="${UPLOAD_DIR:-/home/ubuntu/uploads}"
 TRIES="${HEALTH_TRIES:-30}"
 INTERVAL="${HEALTH_INTERVAL:-10}"
+# DB(mariadb)와 Caddy가 있는 Docker 네트워크. 여기 붙지 않으면 DB 이름을 찾지 못한다.
+NETWORK="${NETWORK:-cogi_default}"
 
 # .env 가 없으면 기존 컨테이너를 건드리지 않고 중단
 test -f "$ENV_FILE" || { echo "::error::$ENV_FILE 없음"; exit 1; }
@@ -16,6 +18,7 @@ test -f "$ENV_FILE" || { echo "::error::$ENV_FILE 없음"; exit 1; }
 run() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
   docker run -d --name "$NAME" --restart unless-stopped \
+    --network "$NETWORK" \
     -p 127.0.0.1:8080:8080 \
     -p 127.0.0.1:8081:8081 \
     --env-file "$ENV_FILE" \
