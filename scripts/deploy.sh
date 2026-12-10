@@ -17,6 +17,7 @@ run() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
   docker run -d --name "$NAME" --restart unless-stopped \
     -p 127.0.0.1:8080:8080 \
+    -p 127.0.0.1:8081:8081 \
     --env-file "$ENV_FILE" \
     -v "$UPLOAD_DIR":/app/uploads \
     "$1" >/dev/null

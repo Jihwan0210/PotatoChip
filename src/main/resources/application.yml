@@ -1,0 +1,14 @@
+# 비밀 값이 없는 공통 설정만 둔다. 비밀 값은 application.properties(로컬)와 .env(EC2)에 있다.
+management:
+  server:
+    port: 8081   # 지표는 서비스 포트(8080)와 분리한다. nginx는 8080만 넘기므로 바깥에서 보이지 않는다.
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    tags:
+      application: potatochip
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true   # 응답 시간 p95, p99 계산용
