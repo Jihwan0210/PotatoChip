@@ -1,0 +1,23 @@
+# 실행: docker compose up -d   (같은 폴더에 prometheus.yml, grafana_token 필요)
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --agent
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.agent.path=/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./grafana_token:/etc/prometheus/grafana_token:ro
+      - prometheus-data:/prometheus
+    networks:
+      - cogi_default
+    mem_limit: 150m   # 서비스 두 개가 도는 2GB 서버라 상한을 둔다
+    restart: unless-stopped
+
+networks:
+  cogi_default:
+    external: true   # potatochip 컨테이너가 붙어 있는 네트워크
+
+volumes:
+  prometheus-data:

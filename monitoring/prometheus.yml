@@ -1,0 +1,16 @@
+# Prometheus 수집 전용(agent) 설정. 지표를 긁어 Grafana Cloud로 보내기만 하고 서버에는 쌓지 않는다.
+# 서버에 복사한 뒤 <...> 두 곳을 Grafana Cloud의 Prometheus 연결 화면 값으로 바꾼다.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: potatochip
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['potatochip:8081']   # 같은 Docker 네트워크 안의 관리 포트
+
+remote_write:
+  - url: <REMOTE_WRITE_URL>
+    basic_auth:
+      username: <USERNAME>
+      password_file: /etc/prometheus/grafana_token   # 토큰은 저장소에 넣지 않는다

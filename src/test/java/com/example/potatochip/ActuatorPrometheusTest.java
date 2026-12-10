@@ -29,11 +29,17 @@ class ActuatorPrometheusTest {
 
     @Test
     void 관리_포트에서_지표가_나온다() {
+        rest.getForEntity("http://localhost:" + serverPort + "/login", String.class);
+
         ResponseEntity<String> res = rest.getForEntity(
                 "http://localhost:" + managementPort + "/actuator/prometheus", String.class);
 
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(res.getBody()).contains("jvm_memory_used_bytes").contains("application=\"potatochip\"");
+        // 응답 시간 구간은 설정한 6개와 +Inf만 나온다
+        assertThat(res.getBody().lines()
+                .filter(l -> l.startsWith("http_server_requests_seconds_bucket") && l.contains("uri=\"/login\""))
+                .count()).isEqualTo(7);
     }
 
     @Test
